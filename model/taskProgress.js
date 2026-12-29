@@ -33,6 +33,13 @@ const taskProgressSchema = new mongoose.Schema({
         default: "",
         trim: true
     },
+    submissionFile: {
+        url: { type: String, trim: true },
+        publicId: { type: String, trim: true },
+        resourceType: { type: String, trim: true, default: "image" },
+        originalName: { type: String, trim: true },
+        mimeType: { type: String, trim: true }
+    },
     completedAt: {
         type: Date,
         default: Date.now

@@ -1,0 +1,147 @@
+<% layout("layout/boilerplate.ejs") %>
+
+<section class="practice-section">
+
+    <!-- Top Level Switcher Header -->
+    <div class="practice-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill fw-bold mb-2">
+                    <i class="fa-solid fa-book-open-reader me-1"></i> DAILY STUDY NOTES
+                </span>
+                <h1 class="h2 fw-bold text-dark mb-1" style="--theme-color: <%= levelConfig.themeColor %>;">
+                    <i class="fa-solid <%= levelConfig.icon %> me-2" style="color: var(--theme-color);"></i>
+                    <%= levelConfig.name %>: <%= levelConfig.notesSubtitle %>
+                </h1>
+                <p class="text-secondary mb-0">Read and download today's study notes, grammar sheets, vocabulary lists, and class handouts.</p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <a href="/practice/<%= currentLevel %>" class="btn btn-outline-danger rounded-pill px-3 fw-semibold">
+                    <i class="fa-solid fa-clipboard-check me-1"></i> Switch to Daily Task
+                </a>
+                <div class="level-pills-bar">
+                    <a href="/notes/a1-a2" class="level-pill-link a1-a2 <%= currentLevel === 'a1-a2' ? 'active' : '' %>">
+                        <i class="fa-solid fa-book-open"></i> A1 – A2
+                    </a>
+                    <a href="/notes/b1-b2" class="level-pill-link b1-b2 <%= currentLevel === 'b1-b2' ? 'active' : '' %>">
+                        <i class="fa-solid fa-graduation-cap"></i> B1 – B2
+                    </a>
+                    <a href="/notes/c1-c2" class="level-pill-link c1-c2 <%= currentLevel === 'c1-c2' ? 'active' : '' %>">
+                        <i class="fa-solid fa-award"></i> C1 – C2
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Date Filter Bar -->
+        <form action="/notes/<%= currentLevel %>" method="GET" class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top">
+            <label for="notesDateFilter" class="small fw-semibold text-secondary mb-0">
+                <i class="fa-regular fa-calendar me-1"></i> Filter by Date:
+            </label>
+            <input
+                type="date"
+                id="notesDateFilter"
+                name="date"
+                class="form-control form-control-sm"
+                style="width: 170px;"
+                value="<%= selectedDate || todayDate %>"
+            >
+            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">View Date</button>
+            <% if (selectedDate) { %>
+                <a href="/notes/<%= currentLevel %>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Show Today</a>
+            <% } %>
+        </form>
+    </div>
+
+    <!-- Notes Tabs -->
+    <ul class="nav nav-pills mb-4 gap-2" id="notesTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-outline-primary active rounded-pill px-4 fw-semibold" id="today-notes-tab" data-bs-toggle="pill" data-bs-target="#today-notes-pane" type="button" role="tab">
+                <i class="fa-solid fa-calendar-day me-2"></i>
+                <%= selectedDate ? `Notes for ${selectedDate}` : "Today's Notes" %> (<%= todayNotes.length %>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" id="archive-notes-tab" data-bs-toggle="pill" data-bs-target="#archive-notes-pane" type="button" role="tab">
+                <i class="fa-solid fa-box-archive me-2"></i> All Other Days (<%= previousNotes.length %>)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="notesTabsContent">
+        <!-- Today's / Filtered Notes -->
+        <div class="tab-pane fade show active" id="today-notes-pane" role="tabpanel">
+            <% if (todayNotes && todayNotes.length > 0) { %>
+                <% todayNotes.forEach(note => { %>
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill fw-semibold">
+                                    <i class="fa-solid fa-bookmark me-1"></i> <%= note.topic || "Daily Notes" %>
+                                </span>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="fa-regular fa-calendar me-1"></i> <%= note.date %>
+                                </span>
+                                <% if (note.level === 'all') { %>
+                                    <span class="badge bg-info-subtle text-info-emphasis border">All Levels</span>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <h3 class="h4 fw-bold text-dark mb-2"><%= note.title %></h3>
+
+                        <% if (note.content) { %>
+                            <div class="task-description-box" style="white-space: pre-line;"><%= note.content %></div>
+                        <% } %>
+
+                        <%- include("../include/attachment-preview.ejs", { file: note.attachment }) %>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="card border-0 shadow-sm text-center py-5 rounded-4">
+                    <div class="text-muted fs-1 mb-2"><i class="fa-solid fa-book-open"></i></div>
+                    <h4 class="fw-bold text-dark">No Notes Uploaded for <%= selectedDate || "Today" %> Yet</h4>
+                    <p class="text-secondary small mb-3">Your teacher will upload today's study notes shortly. You can also browse previous days' notes!</p>
+                    <div>
+                        <button class="btn btn-outline-primary rounded-pill px-4 btn-sm" onclick="document.getElementById('archive-notes-tab').click()">
+                            Browse All Days' Notes (<%= previousNotes.length %>)
+                        </button>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Previous Days Notes Archive -->
+        <div class="tab-pane fade" id="archive-notes-pane" role="tabpanel">
+            <% if (previousNotes && previousNotes.length > 0) { %>
+                <% previousNotes.forEach(note => { %>
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="badge bg-secondary-subtle text-secondary border">
+                                    <i class="fa-solid fa-calendar me-1"></i> <%= note.date %>
+                                </span>
+                                <span class="badge bg-light text-dark border"><%= note.topic || "Daily Notes" %></span>
+                            </div>
+                        </div>
+
+                        <h4 class="h5 fw-bold text-dark mb-2"><%= note.title %></h4>
+
+                        <% if (note.content) { %>
+                            <div class="task-description-box py-2 mb-2" style="white-space: pre-line;"><%= note.content %></div>
+                        <% } %>
+
+                        <%- include("../include/attachment-preview.ejs", { file: note.attachment }) %>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-folder-open fs-2 mb-2 d-block"></i>
+                    No past study notes found for this level yet.
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+</section>

@@ -6,7 +6,6 @@ function fitCertificateToViewport() {
 
     if (!shell || !sizer || !stage || !certificate) return;
 
-    // Reset inline sizing to measure true A4 dimensions
     sizer.style.width = "";
     sizer.style.height = "";
     stage.style.position = "";
@@ -57,31 +56,30 @@ async function downloadCertificate() {
         shell.classList.add("pdf-exporting");
     }
 
-    const certWidth = certificate.offsetWidth;
-    const certHeight = certificate.offsetHeight;
-
     const options = {
         margin: 0,
         filename: "Friends-English-Academy-Certificate.pdf",
-
         image: {
             type: "jpeg",
             quality: 1
         },
-
         html2canvas: {
             scale: 3,
             useCORS: true,
             backgroundColor: "#ffffff",
             scrollX: 0,
             scrollY: 0,
-            windowWidth: Math.max(window.innerWidth, certWidth + 40),
             onclone: function (clonedDoc) {
+                const container = clonedDoc.querySelector(".html2pdf__container");
+                if (container) {
+                    container.style.margin = "0";
+                    container.style.left = "0";
+                    container.style.right = "auto";
+                }
                 const clonedWrapper = clonedDoc.querySelector(".certificate-page-wrapper");
                 const clonedShell = clonedDoc.getElementById("certificatePreviewShell");
                 const clonedSizer = clonedDoc.getElementById("certificateSizer");
                 const clonedStage = clonedDoc.getElementById("certificateScaleStage");
-                const clonedCert = clonedDoc.querySelector(".certificate");
 
                 if (clonedWrapper) {
                     clonedWrapper.style.margin = "0";
@@ -102,29 +100,34 @@ async function downloadCertificate() {
                     clonedStage.style.position = "static";
                     clonedStage.style.transform = "none";
                 }
-                if (clonedCert) {
-                    clonedCert.style.margin = "0";
-                    clonedCert.style.boxShadow = "none";
-                }
+                clonedDoc.querySelectorAll(".certificate").forEach((el) => {
+                    el.style.margin = "0";
+                    el.style.boxShadow = "none";
+                });
             }
         },
-
         jsPDF: {
             unit: "mm",
             format: "a4",
             orientation: "portrait"
         },
-
         pagebreak: {
             mode: ["avoid-all", "css"]
         }
     };
 
     try {
-        await html2pdf()
-            .set(options)
-            .from(certificate)
-            .save();
+        const worker = html2pdf().set(options).from(certificate);
+        await worker.toContainer();
+        if (worker.prop && worker.prop.container) {
+            worker.prop.container.style.margin = "0";
+            worker.prop.container.style.left = "0";
+            worker.prop.container.style.right = "auto";
+        }
+        await worker.save();
+    } catch (err) {
+        console.error("Certificate PDF download failed:", err);
+        alert("Could not generate Certificate PDF. Please try again.");
     } finally {
         if (shell) {
             shell.classList.remove("pdf-exporting");

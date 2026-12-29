@@ -37,6 +37,13 @@ const taskSchema = new mongoose.Schema({
         default: "",
         trim: true
     },
+    attachment: {
+        url: { type: String, trim: true },
+        publicId: { type: String, trim: true },
+        resourceType: { type: String, trim: true, default: "image" },
+        originalName: { type: String, trim: true },
+        mimeType: { type: String, trim: true }
+    },
     createdBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"

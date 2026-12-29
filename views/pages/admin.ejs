@@ -87,7 +87,7 @@
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tasks-tab" data-bs-toggle="pill" data-bs-target="#tasks-pane" type="button" role="tab">
-                <i class="fa-solid fa-list-check me-2 text-warning"></i> Daily Tasks & Student Practice (<%= typeof tasks !== 'undefined' ? tasks.length : 0 %>)
+                <i class="fa-solid fa-list-check me-2 text-warning"></i> Daily Tasks &amp; Notes (<%= (typeof tasks !== 'undefined' ? tasks.length : 0) + (typeof notes !== 'undefined' && notes ? notes.length : 0) %>)
             </button>
         </li>
         <li class="nav-item" role="presentation">
@@ -103,6 +103,11 @@
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="certificates-tab" data-bs-toggle="pill" data-bs-target="#certificates-pane" type="button" role="tab">
                <i class="fa-solid fa-award me-1" style="color: #ec4899;"></i> Certificates (<%= typeof certificates !== 'undefined' ? certificates.length : 0 %>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="receipts-tab" data-bs-toggle="pill" data-bs-target="#receipts-pane" type="button" role="tab">
+               <i class="fa-solid fa-file-invoice-dollar me-1 text-info"></i> Fee Receipts (<%= typeof feeReceipts !== 'undefined' && feeReceipts ? feeReceipts.length : 0 %>)
             </button>
         </li>
         <li class="nav-item" role="presentation">
@@ -596,7 +601,7 @@
                             <h3 class="panel-title">Post Daily Practice Task</h3>
                         </div>
 
-                        <form action="/admin/tasks" method="POST" class="needs-validation" novalidate>
+                        <form action="/admin/tasks" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                             
                             <!-- Learning Level Selection -->
                             <div class="mb-3">
@@ -677,6 +682,14 @@
                                 >
                             </div>
 
+                            <!-- Optional Attachment via Multer + Cloudinary -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="fa-solid fa-cloud-arrow-up text-primary me-1"></i> Attach Worksheet / Image / Audio <small class="text-muted">(Optional, max 10MB)</small>
+                                </label>
+                                <input type="file" name="attachment" class="form-control" accept="image/*,application/pdf,audio/*">
+                            </div>
+
                             <button type="submit" class="btn btn-warning text-dark w-100 rounded-pill py-2 fw-bold shadow-sm">
                                 <i class="fa-solid fa-paper-plane me-1"></i> Publish Daily Task Now
                             </button>
@@ -721,6 +734,11 @@
                                                     <small class="text-secondary text-truncate d-block" style="max-width: 260px;">
                                                         <%= task.description %>
                                                     </small>
+                                                    <% if (task.attachment && task.attachment.url) { %>
+                                                        <a href="<%= task.attachment.url %>" target="_blank" rel="noopener" class="badge bg-info-subtle text-info-emphasis border text-decoration-none mt-1">
+                                                            <i class="fa-solid fa-paperclip me-1"></i> <%= task.attachment.originalName || "Attachment" %>
+                                                        </a>
+                                                    <% } %>
                                                 </td>
                                                 <td>
                                                     <span class="badge bg-light text-dark border"><%= task.category %></span>
@@ -747,6 +765,132 @@
                     </div>
                 </div>
 
+            </div>
+
+            <!-- Upload Daily Study Notes & Manage Notes Row (Multer + Cloudinary) -->
+            <div class="row g-4 mt-2">
+                <!-- Create Daily Note Form -->
+                <div class="col-lg-5">
+                    <div class="admin-panel-card p-4">
+                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                            <i class="fa-solid fa-book-medical text-primary fs-5"></i>
+                            <h3 class="panel-title">Upload Daily Study Notes</h3>
+                        </div>
+
+                        <form action="/admin/notes" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Target Level *</label>
+                                <select name="level" class="form-select" required>
+                                    <option value="a1-a2">A1 – A2 (Beginner Level)</option>
+                                    <option value="b1-b2">B1 – B2 (Intermediate Level)</option>
+                                    <option value="c1-c2">C1 – C2 (Advanced Level)</option>
+                                    <option value="all">All Levels (Common Notes)</option>
+                                </select>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold">Note Date *</label>
+                                    <input type="date" name="date" class="form-control" value="<%= typeof todayDate !== 'undefined' ? todayDate : '' %>" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold">Topic</label>
+                                    <input type="text" name="topic" class="form-control" value="Daily Notes" placeholder="e.g. Grammar / Vocabulary">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Note Title *</label>
+                                <input type="text" name="title" class="form-control" placeholder="e.g. Day 18: Present Continuous & Daily Phrases" required>
+                                <div class="invalid-feedback">Note title is required.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Written Study Notes <small class="text-muted">(Optional if uploading a file)</small></label>
+                                <textarea name="content" class="form-control" rows="4" placeholder="Write key grammar rules, vocabulary words with meanings, or class summary..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="fa-solid fa-cloud-arrow-up text-primary me-1"></i> Upload Notes File (PDF / Image / Audio) <small class="text-muted">(Max 10MB)</small>
+                                </label>
+                                <input type="file" name="attachment" class="form-control" accept="image/*,application/pdf,audio/*">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm">
+                                <i class="fa-solid fa-upload me-1"></i> Publish Daily Study Notes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Posted Daily Notes Table -->
+                <div class="col-lg-7">
+                    <div class="admin-panel-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <h3 class="panel-title">
+                                <i class="fa-solid fa-book-open text-primary me-2"></i> Posted Daily Notes (<%= typeof notes !== 'undefined' && notes ? notes.length : 0 %>)
+                            </h3>
+                            <a href="/notes/a1-a2" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                                View Student Notes <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                            </a>
+                        </div>
+
+                        <% if (typeof notes !== 'undefined' && notes && notes.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-custom align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Date &amp; Level</th>
+                                            <th>Note Details</th>
+                                            <th>Topic</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% notes.forEach(note => { %>
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-bold text-dark"><%= note.date %></div>
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 11px;">
+                                                        <%= note.level.toUpperCase() %>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <div class="fw-bold text-dark"><%= note.title %></div>
+                                                    <% if (note.content) { %>
+                                                        <small class="text-secondary text-truncate d-block" style="max-width: 260px;"><%= note.content %></small>
+                                                    <% } %>
+                                                    <% if (note.attachment && note.attachment.url) { %>
+                                                        <a href="<%= note.attachment.url %>" target="_blank" rel="noopener" class="badge bg-success-subtle text-success border text-decoration-none mt-1">
+                                                            <i class="fa-solid fa-cloud-arrow-down me-1"></i> <%= note.attachment.originalName || "Uploaded File" %>
+                                                        </a>
+                                                    <% } %>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-light text-dark border"><%= note.topic || 'Daily Notes' %></span>
+                                                </td>
+                                                <td>
+                                                    <form action="/admin/notes/<%= note._id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this daily study note?');">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" title="Delete Note">
+                                                            <i class="fa-solid fa-trash-can" style="font-size: 11px;"></i>
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-5">
+                                <div class="text-muted mb-2 fs-1"><i class="fa-solid fa-book-open"></i></div>
+                                <h5 class="fw-bold text-dark">No Daily Notes Posted Yet</h5>
+                                <p class="text-secondary small">Use the form on the left to upload daily study notes (PDF, image, audio, or text) for students!</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1237,7 +1381,313 @@
             </div>
         </div>
 
-        <!-- ======================= TAB 6: REVIEWS MANAGEMENT ======================= -->
+        <!-- ======================= TAB 6: FEE RECEIPTS MANAGEMENT ======================= -->
+        <div class="tab-pane fade" id="receipts-pane" role="tabpanel">
+            <div class="admin-panel-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-2 border-bottom">
+                    <div>
+                        <h3 class="panel-title mb-1">
+                            <i class="fa-solid fa-file-invoice-dollar text-info me-2"></i> Student Fee Receipts / Invoices (<%= typeof feeReceipts !== 'undefined' && feeReceipts ? feeReceipts.length : 0 %>)
+                        </h3>
+                        <p class="text-muted small mb-0">Generate, view, edit, or print official student fee invoices.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#issueReceiptModal">
+                        <i class="fa-solid fa-plus me-1"></i> Generate Fee Receipt
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Student</th>
+                                <th>Plan &amp; Level</th>
+                                <th>Tuition / Discount</th>
+                                <th>Total Paid</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (typeof feeReceipts !== 'undefined' && feeReceipts && feeReceipts.length > 0) { %>
+                                <% feeReceipts.forEach(rec => { %>
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1 fw-bold">
+                                                #<%= rec.invoiceNo %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-dark"><%= rec.studentName %></div>
+                                            <small class="text-muted"><%= rec.studentPhone %></small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold text-dark"><%= rec.planEnrolled %></div>
+                                            <small class="text-muted"><%= rec.cefrLevel %> · <%= rec.status %></small>
+                                        </td>
+                                        <td>
+                                            <div class="small">Fee: <strong>₹<%= rec.tuitionFee %></strong></div>
+                                            <small class="text-muted">Disc: <%= rec.discount %> · Rem: <%= rec.remaining %></small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success fs-6 px-3 py-1 rounded-pill">
+                                                ₹<%= Number(rec.totalAmountPaid || 0).toLocaleString("en-IN") %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                <%= rec.invoiceDate ? new Date(rec.invoiceDate).toLocaleDateString("en-GB", { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent' %>
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <a href="/fee-receipt/<%= rec._id %>" target="_blank" class="btn btn-sm btn-outline-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" title="View & Download Receipt">
+                                                    <i class="fa-solid fa-eye" style="font-size: 11px;"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" data-bs-toggle="modal" data-bs-target="#editReceiptModal<%= rec._id %>" title="Edit Receipt">
+                                                    <i class="fa-solid fa-pen-to-square" style="font-size: 11px;"></i>
+                                                </button>
+                                                <form action="/admin/fee-receipts/<%= rec._id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete Invoice #<%= rec.invoiceNo %> for <%= rec.studentName %>?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" title="Delete Receipt">
+                                                        <i class="fa-solid fa-trash-can" style="font-size: 11px;"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+
+                                            <!-- Edit Receipt Modal -->
+                                            <div class="modal fade" id="editReceiptModal<%= rec._id %>" tabindex="-1" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                                    <div class="modal-content rounded-4 border-0 shadow">
+                                                        <div class="modal-header border-bottom pb-3">
+                                                            <h5 class="modal-title fw-bold">
+                                                                <i class="fa-solid fa-pen-to-square text-warning me-2"></i> Edit Invoice #<%= rec.invoiceNo %>
+                                                            </h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <form action="/admin/fee-receipts/<%= rec._id %>/edit" method="POST">
+                                                            <div class="modal-body p-4">
+                                                                <div class="row g-3">
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Invoice # *</label>
+                                                                        <input type="text" name="invoiceNo" class="form-control" value="<%= rec.invoiceNo %>" required>
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Invoice Date</label>
+                                                                        <input type="date" name="invoiceDate" class="form-control" value="<%= rec.invoiceDate ? new Date(rec.invoiceDate).toISOString().slice(0, 10) : '' %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Status</label>
+                                                                        <select name="status" class="form-select">
+                                                                            <% ['Enrolled', 'Re-enrolled', 'Renewed', 'Completed'].forEach(st => { %>
+                                                                                <option value="<%= st %>" <%= rec.status === st ? 'selected' : '' %>><%= st %></option>
+                                                                            <% }) %>
+                                                                        </select>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <label class="form-label fw-semibold">Student Full Name *</label>
+                                                                        <input type="text" name="studentName" class="form-control" value="<%= rec.studentName %>" required>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <label class="form-label fw-semibold">Student Mobile *</label>
+                                                                        <input type="text" name="studentPhone" class="form-control" value="<%= rec.studentPhone %>" required>
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Batch Timing</label>
+                                                                        <input type="text" name="batchTiming" class="form-control" value="<%= rec.batchTiming %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Plan Enrolled</label>
+                                                                        <input type="text" name="planEnrolled" class="form-control" value="<%= rec.planEnrolled %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Current CEFR Level</label>
+                                                                        <input type="text" name="cefrLevel" class="form-control" value="<%= rec.cefrLevel %>">
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <label class="form-label fw-semibold">Start Date</label>
+                                                                        <input type="date" name="startDate" class="form-control" value="<%= rec.startDate ? new Date(rec.startDate).toISOString().slice(0, 10) : '' %>">
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <label class="form-label fw-semibold">End Date</label>
+                                                                        <input type="date" name="endDate" class="form-control" value="<%= rec.endDate ? new Date(rec.endDate).toISOString().slice(0, 10) : '' %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Tuition Fee</label>
+                                                                        <input type="number" name="tuitionFee" class="form-control" value="<%= rec.tuitionFee %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Study Material</label>
+                                                                        <input type="text" name="studyMaterial" class="form-control" value="<%= rec.studyMaterial %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Discount</label>
+                                                                        <input type="text" name="discount" class="form-control" value="<%= rec.discount %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Remaining</label>
+                                                                        <input type="text" name="remaining" class="form-control" value="<%= rec.remaining %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Due Date</label>
+                                                                        <input type="text" name="dueDate" class="form-control" value="<%= rec.dueDate %>">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <label class="form-label fw-semibold">Total Amount Paid</label>
+                                                                        <input type="number" name="totalAmountPaid" class="form-control" value="<%= rec.totalAmountPaid %>">
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <label class="form-label fw-semibold">Note</label>
+                                                                        <textarea name="note" class="form-control" rows="2"><%= rec.note %></textarea>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer border-top pt-3">
+                                                                <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                                                                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Save Changes</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="fa-solid fa-file-invoice-dollar fs-1 mb-2 d-block text-secondary"></i>
+                                        No fee receipts issued yet. Click <strong>Generate Fee Receipt</strong> above to create one!
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Issue Fee Receipt Modal -->
+                <div class="modal fade" id="issueReceiptModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header border-bottom pb-3 bg-light">
+                                <h5 class="modal-title fw-bold">
+                                    <i class="fa-solid fa-file-invoice-dollar text-primary me-2"></i> Generate Student Fee Receipt
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form action="/admin/fee-receipts/generate" method="POST">
+                                <div class="modal-body p-4">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold">Link to Registered Student <small class="text-muted">(Optional - auto-fills name &amp; phone)</small></label>
+                                            <select name="userId" class="form-select" onchange="fillReceiptStudentDetails(this)">
+                                                <option value="">-- Choose student or enter manually below --</option>
+                                                <% if (typeof users !== 'undefined' && users) { %>
+                                                    <% users.forEach(u => { %>
+                                                        <option value="<%= u._id %>" data-name="<%= u.name %>" data-phone="<%= u.phone || '' %>"><%= u.name %> (<%= u.phone || u.email %>)</option>
+                                                    <% }) %>
+                                                <% } %>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Invoice # <small class="text-muted">(Auto if blank)</small></label>
+                                            <input type="text" name="invoiceNo" class="form-control" placeholder="e.g. 303">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Invoice Date</label>
+                                            <input type="date" name="invoiceDate" class="form-control" value="<%= typeof todayDate !== 'undefined' ? todayDate : '' %>">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Status</label>
+                                            <select name="status" class="form-select">
+                                                <option value="Enrolled">Enrolled</option>
+                                                <option value="Re-enrolled" selected>Re-enrolled</option>
+                                                <option value="Renewed">Renewed</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Student Full Name *</label>
+                                            <input type="text" name="studentName" id="issueReceiptName" class="form-control" placeholder="e.g. Mohammad Hasnain Khan" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Student Mobile *</label>
+                                            <input type="text" name="studentPhone" id="issueReceiptPhone" class="form-control" placeholder="e.g. 8677063366" required>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Batch Timing</label>
+                                            <input type="text" name="batchTiming" class="form-control" value="9:00 AM - 10:30 AM">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Plan Enrolled</label>
+                                            <input type="text" name="planEnrolled" class="form-control" value="1-Month Plan">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Current CEFR Level</label>
+                                            <select name="cefrLevel" class="form-select">
+                                                <option value="A1-A2">A1-A2</option>
+                                                <option value="B1-B2" selected>B1-B2</option>
+                                                <option value="C1-C2">C1-C2</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Start Date</label>
+                                            <input type="date" name="startDate" class="form-control" value="<%= typeof todayDate !== 'undefined' ? todayDate : '' %>">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">End Date</label>
+                                            <input type="date" name="endDate" class="form-control">
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Tuition Fee *</label>
+                                            <input type="number" name="tuitionFee" class="form-control" value="2500" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Study Material</label>
+                                            <input type="text" name="studyMaterial" class="form-control" value="NA">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Discount</label>
+                                            <input type="text" name="discount" class="form-control" value="0">
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Remaining</label>
+                                            <input type="text" name="remaining" class="form-control" value="NA">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Due Date</label>
+                                            <input type="text" name="dueDate" class="form-control" value="NA">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Total Amount Paid <small class="text-muted">(Auto if blank)</small></label>
+                                            <input type="number" name="totalAmountPaid" class="form-control" placeholder="Auto-calculated">
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold">Note <small class="text-muted">(Leave blank for default welcome message)</small></label>
+                                            <textarea name="note" class="form-control" rows="2" placeholder="Optional custom note..."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top pt-3 bg-light">
+                                    <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                                        <i class="fa-solid fa-file-invoice-dollar me-1"></i> Generate Receipt Now
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= TAB 7: REVIEWS MANAGEMENT ======================= -->
         <div class="tab-pane fade" id="reviews-pane" role="tabpanel">
             <div class="admin-panel-card p-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-2 border-bottom">
@@ -1378,6 +1828,13 @@ function showCertificatesTab() {
     }
 }
 
+function showReceiptsTab() {
+    const recTab = document.getElementById('receipts-tab');
+    if (recTab) {
+        bootstrap.Tab.getOrCreateInstance(recTab).show();
+    }
+}
+
 function showReviewsTab() {
     const revsTab = document.getElementById('reviews-tab');
     if (revsTab) {
@@ -1397,11 +1854,26 @@ function fillStudentDetails(select) {
     }
 }
 
+function fillReceiptStudentDetails(select) {
+    if (!select) return;
+    const selectedOption = select.options[select.selectedIndex];
+    if (selectedOption) {
+        const name = selectedOption.getAttribute('data-name');
+        const phone = selectedOption.getAttribute('data-phone');
+        const nameInput = document.getElementById('issueReceiptName');
+        const phoneInput = document.getElementById('issueReceiptPhone');
+        if (name && nameInput) nameInput.value = name;
+        if (phone && phoneInput) phoneInput.value = phone;
+    }
+}
+
 // Auto open tab based on URL hash
 document.addEventListener("DOMContentLoaded", function () {
     const hash = window.location.hash;
     if (hash === '#tasks-pane' || hash.includes('tasks')) {
         showTasksTab();
+    } else if (hash === '#receipts-pane' || hash.includes('receipt')) {
+        showReceiptsTab();
     } else if (hash === '#certificates-pane' || hash.includes('cert')) {
         showCertificatesTab();
     } else if (hash === '#offers-pane' || hash.includes('offer')) {

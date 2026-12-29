@@ -19,16 +19,21 @@
             </div>
 
             <!-- Level Pills Bar -->
-            <div class="level-pills-bar">
-                <a href="/practice/a1-a2" class="level-pill-link a1-a2 <%= currentLevel === 'a1-a2' ? 'active' : '' %>">
-                    <i class="fa-solid fa-book-open"></i> A1 – A2 (Beginner)
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <a href="/notes/<%= currentLevel %>" class="btn btn-outline-primary rounded-pill px-3 fw-semibold">
+                    <i class="fa-solid fa-book-open-reader me-1"></i> Daily Notes
                 </a>
-                <a href="/practice/b1-b2" class="level-pill-link b1-b2 <%= currentLevel === 'b1-b2' ? 'active' : '' %>">
-                    <i class="fa-solid fa-graduation-cap"></i> B1 – B2 (Intermediate)
-                </a>
-                <a href="/practice/c1-c2" class="level-pill-link c1-c2 <%= currentLevel === 'c1-c2' ? 'active' : '' %>">
-                    <i class="fa-solid fa-award"></i> C1 – C2 (Advanced)
-                </a>
+                <div class="level-pills-bar">
+                    <a href="/practice/a1-a2" class="level-pill-link a1-a2 <%= currentLevel === 'a1-a2' ? 'active' : '' %>">
+                        <i class="fa-solid fa-book-open"></i> A1 – A2 (Beginner)
+                    </a>
+                    <a href="/practice/b1-b2" class="level-pill-link b1-b2 <%= currentLevel === 'b1-b2' ? 'active' : '' %>">
+                        <i class="fa-solid fa-graduation-cap"></i> B1 – B2 (Intermediate)
+                    </a>
+                    <a href="/practice/c1-c2" class="level-pill-link c1-c2 <%= currentLevel === 'c1-c2' ? 'active' : '' %>">
+                        <i class="fa-solid fa-award"></i> C1 – C2 (Advanced)
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -169,6 +174,8 @@
                                     </div>
                                 <% } %>
 
+                                <%- include("../include/attachment-preview.ejs", { file: task.attachment }) %>
+
                                 <!-- Completion Area -->
                                 <% if (isCompleted) { %>
                                     <div class="completed-badge-box">
@@ -182,17 +189,24 @@
                                                     <strong>Your Notes:</strong> <%= progress.submissionText %>
                                                 </div>
                                             <% } %>
+                                            <%- include("../include/attachment-preview.ejs", { file: progress && progress.submissionFile }) %>
                                         </div>
                                         <span class="badge bg-success text-white px-3 py-2 rounded-pill">Study Day Counted +1 🎯</span>
                                     </div>
                                 <% } else { %>
                                     <div class="task-submit-box">
-                                        <form action="/practice/<%= currentLevel %>/tasks/<%= task._id %>/complete" method="POST">
+                                        <form action="/practice/<%= currentLevel %>/tasks/<%= task._id %>/complete" method="POST" enctype="multipart/form-data">
                                             <div class="mb-2">
                                                 <label class="form-label fw-semibold small text-secondary">
-                                                    Your Practice Notes / Written Sentences / Audio Link (Optional):
+                                                    Your Practice Notes / Written Sentences (Optional):
                                                 </label>
                                                 <textarea name="submissionText" class="form-control form-control-sm" rows="2" placeholder="e.g. Practiced speaking for 15 mins. Made 5 sentences: I go, she reads..."></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold small text-secondary">
+                                                    <i class="fa-solid fa-cloud-arrow-up me-1 text-primary"></i> Upload Voice Recording / Notebook Photo / PDF (Optional, max 10MB):
+                                                </label>
+                                                <input type="file" name="submissionFile" class="form-control form-control-sm" accept="image/*,application/pdf,audio/*">
                                             </div>
                                             <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold">
                                                 <i class="fa-solid fa-check-circle me-1"></i> Mark as Completed & Add to Monthly Count
@@ -252,11 +266,14 @@
                                     <%= task.description %>
                                 </div>
 
+                                <%- include("../include/attachment-preview.ejs", { file: task.attachment }) %>
+
                                 <% if (isCompleted) { %>
                                     <small class="text-success fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> You completed this task.</small>
                                     <% if (progress && progress.submissionText) { %>
                                         <div class="mt-1 small text-muted"><strong>Notes:</strong> <%= progress.submissionText %></div>
                                     <% } %>
+                                    <%- include("../include/attachment-preview.ejs", { file: progress && progress.submissionFile }) %>
                                 <% } else { %>
                                     <form action="/practice/<%= currentLevel %>/tasks/<%= task._id %>/complete" method="POST" class="d-inline-flex gap-2 align-items-center mt-2">
                                         <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3">

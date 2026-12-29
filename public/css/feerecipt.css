@@ -1,0 +1,491 @@
+/* =========================================
+   FEE RECEIPT PAGE WRAPPER & RESPONSIVE SHELL
+========================================= */
+
+.fee-receipt-page-wrapper {
+    margin-top: 90px;
+    padding: 28px 0 44px;
+    background: #e9eef5;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+.receipt-preview-shell {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 12px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-x: auto;
+    box-sizing: border-box;
+}
+
+.receipt-sizer {
+    position: relative;
+    margin: 0 auto;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.receipt-scale-stage {
+    width: 210mm;
+    height: 296mm;
+    transform-origin: top left;
+}
+
+.receipt-preview-shell.pdf-exporting {
+    overflow: visible !important;
+    justify-content: center !important;
+    display: flex !important;
+    align-items: flex-start !important;
+}
+
+/* .receipt-preview-shell.pdf-exporting .receipt-sizer {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+.receipt-preview-shell.pdf-exporting .receipt-scale-stage {
+    position: static !important;
+    transform: none !important;
+} */
+
+.receipt-actions {
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   SCOPED A4 FEE RECEIPT (794px x 1120px)
+   html2canvas-safe block/table/absolute layout
+========================================= */
+
+.fee-receipt,
+.fee-receipt * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.fee-receipt {
+    width: 210mm;
+    height: 296mm;
+    min-height: 296mm;
+    max-height: 296mm;
+    margin: 0 auto;
+    background: #ffffff;
+    position: relative;
+    overflow: hidden;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #111827;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14);
+}
+
+/* Top Geometric Header */
+.fee-receipt .receipt-top-decor {
+    position: relative;
+    width: 100%;
+    height: 92px;
+}
+
+.fee-receipt .receipt-top-img {
+    width: 100%;
+    height: 92px;
+    display: block;
+}
+
+.fee-receipt .top-invoice-title {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 476px;
+    height: 78px;
+    text-align: center;
+    line-height: 78px;
+    padding-left: 20px;
+}
+
+.fee-receipt .top-invoice-title h1 {
+    display: inline-block;
+    vertical-align: middle;
+    color: #ffffff;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    line-height: 1;
+    margin: 0;
+}
+
+/* Main Content Body */
+.fee-receipt .receipt-body {
+    padding: 14px 44px 0;
+}
+
+/* Header 2-Column Table */
+.fee-receipt .receipt-header-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+}
+
+.fee-receipt .receipt-brand-col {
+    width: 48%;
+    vertical-align: top;
+}
+
+.fee-receipt .receipt-meta-col {
+    width: 52%;
+    vertical-align: top;
+    padding-top: 28px;
+    padding-left: 14px;
+}
+
+.fee-receipt .academy-brand-box {
+    text-align: center;
+    width: 230px;
+    margin-bottom: 34px;
+}
+
+.fee-receipt .academy-brand-box img {
+    width: 96px;
+    height: 78px;
+    object-fit: contain;
+    margin: 0 auto 4px;
+    display: block;
+}
+
+.fee-receipt .brand-title-orange {
+    color: #dc6d52;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    line-height: 1.25;
+}
+
+.fee-receipt .brand-title-navy {
+    color: #0e2444;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+}
+
+.fee-receipt .brand-tagline {
+    color: #1e293b;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.35px;
+    margin-top: 2px;
+}
+
+.fee-receipt .bill-to-block {
+    padding-left: 4px;
+}
+
+.fee-receipt .bill-to-label {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #111827;
+    margin-bottom: 12px;
+}
+
+.fee-receipt .bill-to-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.fee-receipt .bill-to-phone {
+    font-size: 18px;
+    font-weight: 400;
+    color: #1f2937;
+    letter-spacing: 0.9px;
+}
+
+.fee-receipt .invoice-number {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: #111827;
+    margin-bottom: 14px;
+}
+
+.fee-receipt .invoice-meta-line {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.fee-receipt .invoice-address {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.5;
+}
+
+/* Blue Rounded Section Bars */
+.fee-receipt .section-bar {
+    background: #33b2f6;
+    color: #ffffff;
+    border-radius: 9px;
+    padding: 9px 18px;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+    margin-bottom: 24px;
+}
+
+/* Student Details & Tuition Period Table */
+.fee-receipt .details-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+}
+
+.fee-receipt .details-table td {
+    vertical-align: top;
+    padding: 0 8px 24px 4px;
+    font-size: 17px;
+    line-height: 1.45;
+    color: #1f2937;
+    letter-spacing: 0.25px;
+}
+
+.fee-receipt .details-table td:first-child {
+    width: 54%;
+}
+
+.fee-receipt .details-table td:last-child {
+    width: 46%;
+}
+
+.fee-receipt .details-table td strong {
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: 0.5px;
+    margin-right: 4px;
+}
+
+/* Fee Details + Note Table */
+.fee-receipt .fee-note-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-top: 4px;
+}
+
+.fee-receipt .fee-col {
+    width: 44%;
+    vertical-align: top;
+    padding-left: 4px;
+    padding-right: 10px;
+}
+
+.fee-receipt .note-col {
+    width: 56%;
+    vertical-align: top;
+    padding-left: 14px;
+}
+
+.fee-receipt .fee-row {
+    font-size: 17px;
+    line-height: 1.4;
+    color: #1f2937;
+    letter-spacing: 0.3px;
+    margin-bottom: 28px;
+}
+
+.fee-receipt .fee-row strong {
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: 0.5px;
+    margin-right: 6px;
+}
+
+.fee-receipt .fee-row.total-paid {
+    margin-top: 4px;
+    margin-bottom: 0;
+    font-size: 17.5px;
+}
+
+.fee-receipt .note-heading {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #111827;
+    margin-bottom: 14px;
+}
+
+.fee-receipt .note-text {
+    font-size: 15.5px;
+    line-height: 1.58;
+    color: #1f2937;
+    padding-left: 34px;
+    margin: 0;
+}
+
+/* Founder Signature (Pinned Cleanly Above Bottom Decor) */
+.fee-receipt .founder-signature-box {
+    position: absolute;
+    bottom: 84px;
+    right: 54px;
+    width: 245px;
+    text-align: center;
+}
+
+.fee-receipt .founder-signature-box img {
+    width: 150px;
+    height: 70px;
+    object-fit: contain;
+    margin: 0 auto -6px;
+    display: block;
+}
+
+.fee-receipt .signature-rule {
+    border-top: 1.5px solid #1e293b;
+    margin-bottom: 8px;
+}
+
+.fee-receipt .founder-name {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: #111827;
+    margin-bottom: 3px;
+}
+
+.fee-receipt .founder-role {
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    color: #334155;
+}
+
+/* Bottom Geometric Footer */
+.fee-receipt .receipt-bottom-decor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 62px;
+}
+
+.fee-receipt .receipt-bottom-img {
+    width: 100%;
+    height: 62px;
+    display: block;
+}
+
+/* Action Buttons */
+.receipt-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    background: #0047a5;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.receipt-action-btn:hover {
+    color: #ffffff;
+    opacity: 0.92;
+}
+
+.receipt-action-btn:disabled {
+    opacity: 0.72;
+    cursor: wait;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+    .fee-receipt-page-wrapper {
+        margin-top: 0;
+        padding: 20px 0 30px;
+    }
+
+    .receipt-preview-shell {
+        padding: 0 10px;
+    }
+}
+
+@media (max-width: 576px) {
+    .receipt-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .receipt-action-btn {
+        width: 100%;
+    }
+}
+
+/* Print Rules */
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+    }
+
+    .fee-receipt-page-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+
+    .receipt-preview-shell {
+        padding: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+    }
+
+    .receipt-sizer {
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .receipt-scale-stage {
+        position: static !important;
+        transform: none !important;
+    }
+
+    .receipt-actions,
+    nav,
+    .navbar,
+    footer,
+    .alert,
+    .flash-container {
+        display: none !important;
+    }
+
+    .fee-receipt {
+        margin: 0 !important;
+        box-shadow: none !important;
+    }
+}
